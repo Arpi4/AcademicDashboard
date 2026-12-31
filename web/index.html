@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AcademicDashboard</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17233a;--mut:#5d6980;--line:#d3d9e2;--blue:#2456c8;--ok:#1f8a62;--warn:#b5471d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121a2a;--card:#1a2438;--ink:#e7ecf5;--mut:#9aa6bd;--line:#2e3a52;--blue:#7ea4ff;--ok:#56c79a;--warn:#ff9a70;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:24px 16px}section{background:var(--card);border:1px solid var(--line);padding:16px;margin-top:16px;overflow-x:auto}
+h1{margin:0}h2{font-size:18px;margin:0 0 10px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:3px;border-bottom:1px solid var(--line)}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);padding:4px 6px}input{width:100%;min-width:60px}input[type=number]{width:80px}button{cursor:pointer}
+#credits{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin:10px 0}#credits i{aspect-ratio:1;border:1px solid var(--line)}#credits .d{background:var(--ok);border-color:var(--ok)}#credits .p{background:var(--blue);border-color:var(--blue)}
+.stats{display:flex;flex-wrap:wrap;gap:24px}.stats b{display:block;font-size:26px}.mut{color:var(--mut)}.late{color:var(--warn)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px}.bars div{flex:1;text-align:center;font-size:12px}.bars i{display:block;background:var(--blue)}
+</style></head><body><main>
+<h1>AcademicDashboard</h1>
+<p><button id="exp">Export JSON</button> <button id="pickfile">Import JSON</button><input type="file" id="imp" accept=".json" hidden> <button id="rst">Restore sample data</button></p>
+<section><h2>Credits and averages</h2><label>Degree target (credits) <input type="number" id="target"></label><div id="credits"></div><div class="stats" id="stats"></div></section>
+<section><h2>Courses</h2><p class="mut">For courses in progress, the grade is your what-if guess.</p><div id="courses"></div></section>
+<section><h2>Final exam what-if</h2><p class="mut">Weights in %. Leave the score empty for parts you haven’t taken.</p><select id="pick"></select><div id="parts"></div><p id="need"></p></section>
+<section><h2>Weekly study hours</h2><div class="bars" id="bars"></div><div id="weeks"></div></section>
+<section><h2>Deadlines and milestones</h2><div id="deadlines"></div></section>
+</main><script>
+const sample={target:180,courses:[
+{name:"Sample: Databases",semester:"2025/26/2",credits:5,grade:4,status:"done",parts:[]},
+{name:"Sample: Algorithms",semester:"2025/26/2",credits:6,grade:3,status:"done",parts:[]},
+{name:"Sample: Programming II",semester:"2026/27/1",credits:5,grade:4,status:"active",parts:[{name:"Midterm",weight:40,score:72},{name:"Final",weight:60,score:""}]}],
+weeks:[{week:"W1",hours:12},{week:"W2",hours:18},{week:"W3",hours:15}],
+deadlines:[{title:"Thesis draft",date:"2027-03-15",done:false}],limits:[50,60,70,85]};
+const KEY="academicDashboard",$=id=>document.getElementById(id),copy=o=>JSON.parse(JSON.stringify(o));
+const valid=d=>d&&["courses","weeks","deadlines","limits"].every(k=>Array.isArray(d[k]));
+let S=copy(sample),sel;try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))S=d}catch(e){}
+const first=()=>Math.max(0,S.courses.findIndex(c=>c.parts.length));sel=first();
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function table(list,path,cols){return `<table><tr>${cols.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr>${list.map((r,i)=>`<tr>${cols.map(([k,,t])=>{const a=`data-p="${path}.${i}.${k}"`;
+return `<td>${t=="status"?`<select ${a}><option value="done">done</option><option value="active" ${r[k]=="active"?"selected":""}>in progress</option></select>`:t=="checkbox"?`<input type="checkbox" style="width:auto;min-width:0" ${a} ${r[k]?"checked":""}>`:`<input type="${t}" ${a} value="${esc(r[k])}">`}</td>`}).join("")}<td><button data-del="${path}.${i}" aria-label="Delete row">×</button></td></tr>`).join("")}</table><button data-add="${path}">Add row</button>`}
+function stats(){const t=Math.max(1,+S.target||180),done=S.courses.filter(c=>c.status=="done"),pass=done.filter(c=>c.grade>=2),act=S.courses.filter(c=>c.status=="active");
+const sum=(l,f)=>l.reduce((a,c)=>a+(f(c)||0),0),cr=c=>+c.credits,pts=c=>c.credits*c.grade;
+const avg=l=>{const g=l.filter(c=>c.grade>=2);return g.length?(sum(g,pts)/sum(g,cr)).toFixed(2):"–"};
+const d=sum(pass,cr),p=sum(act,cr);
+$("credits").innerHTML=Array.from({length:Math.min(t,400)},(_,i)=>`<i class="${i<d?"d":i<d+p?"p":""}"></i>`).join("");
+const sems=[...new Set(S.courses.map(c=>c.semester))].sort();
+$("stats").innerHTML=[["Completed (green)",d],["In progress (blue)",p],["Remaining",Math.max(0,t-d)],["Weighted average",avg(done)],["With what-if grades",avg(S.courses)]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")+
+`<table><tr><th>Semester</th><th>Credits</th><th>Average</th><th>Credit index</th><th>Corrected</th></tr>${sems.map(s=>{const all=S.courses.filter(c=>c.semester==s),ok=all.filter(c=>c.grade>=2),ki=sum(ok,pts)/30,reg=sum(all,cr),got=sum(ok,cr);
+return `<tr><td>${esc(s)}${all.some(c=>c.status=="active")?" (projected)":""}</td><td>${got}/${reg}</td><td>${avg(all)}</td><td>${ki.toFixed(2)}</td><td>${reg?(ki*got/reg).toFixed(2):"–"}</td></tr>`}).join("")}</table>`}
+function need(){const c=S.courses[sel];if(!c){$("need").textContent="Add a course first.";return}
+if(!c.parts.length){$("need").textContent="Add parts and their weights to see what you need.";return}
+let got=0,open=0,total=0;c.parts.forEach(p=>{const w=+p.weight||0;total+=w;p.score===""?open+=w:got+=w*p.score/100});
+$("need").innerHTML=total!=100?`<span class="late">Weights add up to ${total}%. Make them 100%.</span>`:`Secured so far: ${got.toFixed(1)}%.<br>`+S.limits.map((l,i)=>{const n=open?(l-got)/open*100:null;
+return `Grade ${i+2} (${l}%): `+(got>=l?"secured":n===null||n>100?"out of reach":`${n.toFixed(1)}% needed on the rest`)}).join("<br>")}
+function charts(){const m=Math.max(1,...S.weeks.map(w=>+w.hours||0));$("bars").innerHTML=S.weeks.slice(-16).map(w=>`<div>${esc(w.hours)}<i style="height:${Math.max(0,w.hours)/m*90}px"></i>${esc(w.week)}</div>`).join("")}
+function derived(){stats();need();charts();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function render(){$("target").value=S.target;sel=Math.min(sel,Math.max(0,S.courses.length-1));
+$("courses").innerHTML=table(S.courses,"courses",[["name","Course","text"],["semester","Semester","text"],["credits","Credits","number"],["grade","Grade","number"],["status","Status","status"]]);
+$("pick").innerHTML=S.courses.map((c,i)=>`<option value="${i}" ${i==sel?"selected":""}>${esc(c.name)}</option>`).join("");
+$("parts").innerHTML=S.courses[sel]?table(S.courses[sel].parts,`courses.${sel}.parts`,[["name","Part","text"],["weight","Weight","number"],["score","Score %","number"]])+`<p>Minimum % for grades 2–5: ${S.limits.map((l,i)=>`<input type="number" data-p="limits.${i}" value="${l}">`).join(" ")}</p>`:"";
+$("weeks").innerHTML=table(S.weeks,"weeks",[["week","Week","text"],["hours","Hours","number"]]);
+const today=new Date().toLocaleDateString("sv");
+$("deadlines").innerHTML=table(S.deadlines,"deadlines",[["title","What","text"],["date","Date","date"],["done","Done","checkbox"]])+S.deadlines.filter(d=>!d.done&&d.date&&d.date<today).map(d=>`<p class="late">Overdue: ${esc(d.title)}</p>`).join("");derived()}
+const at=path=>{const k=path.split("."),last=k.pop();return[k.reduce((o,x)=>o[x],S),last]};
+document.addEventListener("input",e=>{const t=e.target;if(t.id=="target"){S.target=+t.value;derived()}if(!t.dataset.p)return;const[o,k]=at(t.dataset.p);o[k]=t.type=="checkbox"?t.checked:t.type=="number"&&t.value!==""?+t.value:t.value;derived()});
+document.addEventListener("change",e=>{const t=e.target;if(t.id=="pick"){sel=+t.value;render()}else if(t.dataset.p&&t.type!="number")render()});
+document.addEventListener("click",e=>{const{add,del}=e.target.dataset;if(add){const[o,k]=at(add);o[k].push(add=="courses"?{name:"New course",semester:"2026/27/1",credits:3,grade:"",status:"active",parts:[]}:add=="weeks"?{week:"W"+(o[k].length+1),hours:0}:add=="deadlines"?{title:"",date:"",done:false}:{name:"",weight:0,score:""});render()}if(del){const[o,k]=at(del);o.splice(+k,1);render()}});
+$("pickfile").onclick=()=>$("imp").click();
+$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="academic-data.json";a.click()};
+$("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!valid(d))throw 0;S=d;sel=first();render()}catch(x){alert("This file isn’t a dashboard export.")}e.target.value=""};
+$("rst").onclick=()=>{if(confirm("Replace your data with the sample data?")){S=copy(sample);sel=first();render()}};
+render();
+</script></body></html>

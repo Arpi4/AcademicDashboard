@@ -1,34 +1,41 @@
 # AcademicDashboard
 
-Interactive study analytics and planning workspace for tracking weekly performance, credits, grade weights, and long-term academic milestones.
+Interactive study analytics and planning dashboard for tracking credits, weighted averages, exam what-if scenarios, weekly study hours, and academic milestones.
 
-[![Status](https://img.shields.io/badge/STATUS-PLANNED%20%2F%20WIP-orange)](https://github.com/Arpi4/AcademicDashboard)
-[![Scope](https://img.shields.io/badge/SCOPE-MULTI--FACETED-informational)](https://github.com/Arpi4/AcademicDashboard)
+[![Status](https://img.shields.io/badge/STATUS-PROTOTYPE-blue)](https://github.com/Arpi4/AcademicDashboard)
+[![Stack](https://img.shields.io/badge/STACK-HTML%20%7C%20CSS%20%7C%20JS-yellow)](https://github.com/Arpi4/AcademicDashboard)
+[![Data](https://img.shields.io/badge/DATA-LOCAL%20JSON-informational)](https://github.com/Arpi4/AcademicDashboard)
 
 ## Overview
 
-Designed as a unified view over academic progress rather than a single static spreadsheet:
+A lightweight, client-side workspace designed to give a clear visual overview of academic progress without relying on heavy spreadsheets:
 
-* **Performance & Workload:** Weekly study hours, deadlines, and exam/assignment load tracking.
-* **Credits & Progress:** Completed vs. remaining credits, semester balance, and graduation readiness.
-* **Grading & Scenarios:** Weighted GPA calculations and what-if simulations for final exams.
-* **Planning & Mobility:** Course selection, thesis/TDK milestones, and exchange/MSc preparation notes.
+* **Credits & Averages:** Visual credit grid (completed vs. in-progress vs. remaining), degree target tracking, weighted average, credit index, and corrected credit index per semester.
+* **Course Tracker:** Manage completed and in-progress courses with credits, grades, and statuses, including real-time *what-if* grade projections.
+* **Final Exam What-If Simulator:** Calculate final grades using custom percentage weights and configurable grading thresholds.
+* **Weekly Study Hours:** Bar-chart visualization and editable log for tracking weekly study workload.
+* **Deadlines & Milestones:** Simple checklist for key academic dates (e.g., thesis drafts, exams).
+* **Data Portability:** Full client-side **Export / Import JSON** support and a one-click sample data restore.
 
-## Planned Structure
+## Project Structure
 
 ```text
 academic-dashboard/
-├── web/          # Interactive dashboard UI & charts
-├── data/         # Import/export schemas (CSV/JSON) & calculation rules
-└── docs/         # Metrics definitions, formulas, and mockups
+├── web/          # Interactive dashboard UI & client-side logic (index.html)
+├── data/         # Sample JSON datasets & schemas
+├── docs/         # Documentation, metrics definitions, and mockups
+└── README.md     # Project overview
 ```
 
-## Roadmap
+## Quick Start
 
-* [ ] Define core data schema (courses, credits, weights, deadlines)
-* [ ] Build weighted GPA & what-if calculator
-* [ ] Add weekly workload and credit-progress visualizations
-* [ ] Publish initial prototype & sample dataset
+1. Clone or download the repository:
+   ```bash
+   git clone https://github.com/Arpi4/AcademicDashboard.git
+   ```
+2. Open `web/index.html` directly in any modern browser (no build step or server required).
+3. Use **Restore sample data** to explore the dashboard, or import your own `.json` file via **Import JSON**.
 
 ## Author
+
 **Árpád Zsolt Tóth** — [github.com/Arpi4](https://github.com/Arpi4)

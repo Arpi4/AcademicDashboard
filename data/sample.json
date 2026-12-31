@@ -1,0 +1,67 @@
+{
+  "target": 180,
+  "courses": [
+    {
+      "name": "Sample: Databases",
+      "semester": "2025/26/2",
+      "credits": 5,
+      "grade": 4,
+      "status": "done",
+      "parts": []
+    },
+    {
+      "name": "Sample: Algorithms",
+      "semester": "2025/26/2",
+      "credits": 6,
+      "grade": 3,
+      "status": "done",
+      "parts": []
+    },
+    {
+      "name": "Sample: Programming II",
+      "semester": "2026/27/1",
+      "credits": 5,
+      "grade": 4,
+      "status": "active",
+      "parts": [
+        {
+          "name": "Midterm",
+          "weight": 40,
+          "score": 72
+        },
+        {
+          "name": "Final",
+          "weight": 60,
+          "score": ""
+        }
+      ]
+    }
+  ],
+  "weeks": [
+    {
+      "week": "W1",
+      "hours": 12
+    },
+    {
+      "week": "W2",
+      "hours": 18
+    },
+    {
+      "week": "W3",
+      "hours": 15
+    }
+  ],
+  "deadlines": [
+    {
+      "title": "Thesis draft",
+      "date": "2027-03-15",
+      "done": false
+    }
+  ],
+  "limits": [
+    50,
+    60,
+    70,
+    85
+  ]
+}
