@@ -2,9 +2,9 @@
 
 Interactive study analytics and planning dashboard for tracking credits, weighted averages, exam what-if scenarios, weekly study hours, and academic milestones.
 
-[![Status](https://img.shields.io/badge/STATUS-PROTOTYPE-blue)](https://github.com/Arpi4/AcademicDashboard)
-[![Stack](https://img.shields.io/badge/STACK-HTML%20%7C%20CSS%20%7C%20JS-yellow)](https://github.com/Arpi4/AcademicDashboard)
-[![Data](https://img.shields.io/badge/DATA-LOCAL%20JSON-informational)](https://github.com/Arpi4/AcademicDashboard)
+[![Status](https://img.shields.io/badge/STATUS-PROTOTYPE-blue)](https://github.com/Arpi4/AcademicDashboard/tree/main/web)
+[![Stack](https://img.shields.io/badge/STACK-HTML%20%7C%20CSS%20%7C%20JS-yellow)](https://github.com/Arpi4/AcademicDashboard/blob/main/web/index.html)
+[![Data](https://img.shields.io/badge/DATA-LOCAL%20JSON-informational)](https://github.com/Arpi4/AcademicDashboard/blob/main/data/sample.json)
 
 ## Overview
 
